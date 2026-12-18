@@ -4,13 +4,14 @@ on:
   push:
     paths:
       - '.github/workflows/build.yml'
+      - 'venus-live.zip'
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip Project
+      - name: Unzip Project & Copy Firebase Config
         run: |
           mkdir -p project_src
           unzip -o venus-live.zip -d project_src
@@ -18,6 +19,9 @@ jobs:
             SRC_DIR="project_src"
           else
             SRC_DIR=$(find project_src -maxdepth 2 -name "gradlew" -exec dirname {} \; | head -n 1)
+          fi
+          if [ -f google-services.json ]; then
+            cp google-services.json "$SRC_DIR/app/google-services.json"
           fi
           echo "SRC_DIR=$SRC_DIR" >> $GITHUB_ENV
       - name: Set up JDK 17
@@ -38,3 +42,4 @@ jobs:
         with:
           name: Venus-Live-APK
           path: ${{ env.SRC_DIR }}/app/build/outputs/apk/debug/*.apk
+          
