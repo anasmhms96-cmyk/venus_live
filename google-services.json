@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "216348849681",
+    "project_id": "venus-live-c8b5c",
+    "storage_bucket": "venus-live-c8b5c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:216348849681:android:3c62384b6761945477e3b0",
+        "android_client_info": {
+          "package_name": "com.aistudio.venuslive.qrwkxm"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "216348849681-1op4ld3h2ad9dsoil2qqrv2h1l5jo59g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMSQ0lRelbEni4R1YfLWn6W5wZT3aKoeM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "216348849681-1op4ld3h2ad9dsoil2qqrv2h1l5jo59g.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
