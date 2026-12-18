@@ -1,0 +1,318 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Venus Live user profile with Zero-Trust server-protected economy, role, VIP, CP, and 7-day trial fields",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the profile owner" },
+        "venusId": { "type": "string", "description": "Short numeric display ID (e.g., 886655) used for agency lookup" },
+        "displayName": { "type": "string", "description": "Sanitized stage display name (1..50 chars)" },
+        "bio": { "type": "string", "description": "Optional sanitized user bio (0..160 chars)" },
+        "preferredLang": { "type": "string", "enum": ["ar", "en"] },
+        "role": {
+          "type": "string",
+          "enum": ["supreme_owner", "admin", "super_admin", "sub_super_admin", "agent", "sub_agent", "moderator", "host", "user"],
+          "description": "Server-assigned RBAC hierarchy rank (immutable from clients)"
+        },
+        "agencyId": { "type": "string", "description": "Assigned active agency ID for agents, sub-agents, moderators, and hosts" },
+        "vipLevel": { "type": "integer", "description": "Server-managed VIP tier level (0..6, strictly immutable from clients)" },
+        "vipTrialActive": { "type": "boolean", "description": "True when the 7-day new-host VIP 1 server trial is active" },
+        "vipExpiresAt": { "type": "string", "format": "date-time", "description": "Server-computed expiration timestamp for VIP 1 host trial" },
+        "vipTrialStartedAt": { "type": "string", "format": "date-time" },
+        "diamonds": { "type": "integer", "description": "Server-managed diamond balance (>= 0, strictly immutable from clients)" },
+        "coins": { "type": "integer", "description": "Server-managed coins balance (>= 0, strictly immutable from clients)" },
+        "cpPartnerUid": { "type": "string", "description": "Server-assigned active CP partner UID" },
+        "cpPartnerName": { "type": "string", "description": "Server-assigned active CP partner display name" },
+        "cpLevel": { "type": "integer", "description": "Server-assigned CP couple bond level (0..5)" },
+        "friendshipPoints": { "type": "integer", "description": "Total server-tracked friendship support points" },
+        "avatarIndex": { "type": "integer", "description": "Selected avatar emblem index (0..7)" },
+        "banned": { "type": "boolean", "description": "Account ban flag controlled strictly server-side" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "preferredLang", "role", "vipLevel", "diamonds", "coins", "avatarIndex", "createdAt", "updatedAt"]
+    },
+    "EconomySettings": {
+      "title": "EconomySettings",
+      "description": "Server-enforced profit share, prize pool, and anti-drain player win cap configuration managed by Supreme Owner",
+      "type": "object",
+      "properties": {
+        "gameHouseEdgePct": { "type": "integer", "description": "Program net cut percentage taken first on every game bet (default 30)" },
+        "luckyHouseEdgePct": { "type": "integer", "description": "Program net cut percentage taken first on every Lucky Gift (default 35)" },
+        "luckyHostSharePct": { "type": "integer", "description": "Host diamond share percentage on Lucky Gifts (default 25)" },
+        "standardHostSharePct": { "type": "integer", "description": "Host diamond share percentage on Exclusives/Standard/Friends/CP gifts (default 60)" },
+        "maxPlayerNetProfitCap": { "type": "integer", "description": "Maximum daily net profit in coins before high multipliers lock (default 5000)" },
+        "dailyRechargeMultiplierCap": { "type": "number", "description": "Max net profit ratio relative to daily charged balance (default 2.0)" },
+        "updatedByUid": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gameHouseEdgePct", "luckyHouseEdgePct", "luckyHostSharePct", "standardHostSharePct", "maxPlayerNetProfitCap", "dailyRechargeMultiplierCap"]
+    },
+    "SystemTreasury": {
+      "title": "SystemTreasury",
+      "description": "Server-only net profit treasury balances readable strictly by verified supreme_owner accounts",
+      "type": "object",
+      "properties": {
+        "totalNetProfitCoins": { "type": "integer" },
+        "gameProfitCoins": { "type": "integer" },
+        "luckyGiftProfitCoins": { "type": "integer" },
+        "giftCommissionCoins": { "type": "integer" },
+        "totalWageredCoins": { "type": "integer" },
+        "totalPayoutCoins": { "type": "integer" },
+        "totalHostDiamondsAwarded": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "PrizePool": {
+      "title": "PrizePool",
+      "description": "Dynamic server-managed prize pool for games and lucky gift multipliers",
+      "type": "object",
+      "properties": {
+        "poolId": { "type": "string", "enum": ["games_pool", "lucky_pool"] },
+        "balance": { "type": "integer" },
+        "totalInflow": { "type": "integer" },
+        "totalOutflow": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "PlayerGameStats": {
+      "title": "PlayerGameStats",
+      "description": "Server-tracked per-player daily profit, recharge cap, and anti-drain throttle state",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dayKey": { "type": "string" },
+        "dailyRechargedCoins": { "type": "integer" },
+        "dailyWagered": { "type": "integer" },
+        "dailyWon": { "type": "integer" },
+        "dailyNetProfit": { "type": "integer" },
+        "luckyDailySent": { "type": "integer" },
+        "luckyDailyCashback": { "type": "integer" },
+        "luckyDailyNetProfit": { "type": "integer" },
+        "capReached": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "RelationshipBond": {
+      "title": "RelationshipBond",
+      "description": "Server-managed Friendship and Couple (CP) bond between two users",
+      "type": "object",
+      "properties": {
+        "pairId": { "type": "string" },
+        "participants": { "type": "array" },
+        "bondType": { "type": "string", "enum": ["FRIEND", "CP"] },
+        "points": { "type": "integer" },
+        "level": { "type": "integer" },
+        "partnerAName": { "type": "string" },
+        "partnerBName": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "GlobalAnnouncement": {
+      "title": "GlobalAnnouncement",
+      "description": "Global marquee ticker announcement broadcast across all rooms on Exclusive gifts or rare Lucky jackpots",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "roomId": { "type": "string" },
+        "roomTitle": { "type": "string" },
+        "giftId": { "type": "string" },
+        "giftEmoji": { "type": "string" },
+        "giftTitleAr": { "type": "string" },
+        "giftTitleEn": { "type": "string" },
+        "kind": { "type": "string", "enum": ["EXCLUSIVE_GIFT", "LUCKY_JACKPOT"] },
+        "multiplier": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "GameRound": {
+      "title": "GameRound",
+      "description": "Immutable server-generated mini-game round record inside a voice room",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "playerUid": { "type": "string" },
+        "playerName": { "type": "string" },
+        "gameId": { "type": "string", "enum": ["ROYAL_WHEEL", "ROYAL_RACE", "MYSTERY_TREASURE"] },
+        "betCoins": { "type": "integer" },
+        "winCoins": { "type": "integer" },
+        "multiplier": { "type": "number" },
+        "outcomeLabelAr": { "type": "string" },
+        "outcomeLabelEn": { "type": "string" },
+        "houseCutCoins": { "type": "integer" },
+        "poolDeltaCoins": { "type": "integer" },
+        "capThrottled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Agency": {
+      "title": "Agency",
+      "description": "Venus Live Talent Agency entity requiring supreme_owner approval before becoming ACTIVE",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "ownerVenusId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "createdByAdminUid": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_REVIEW", "ACTIVE", "REJECTED"] },
+        "approvedByOwnerUid": { "type": "string" },
+        "hostCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerUid", "createdByAdminUid", "status", "hostCount", "createdAt", "updatedAt"]
+    },
+    "WalletLedgerEntry": {
+      "title": "WalletLedgerEntry",
+      "description": "Immutable server-only ledger of diamond, coin, game, lucky cashback, and VIP trial transactions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "kind": { "type": "string", "enum": ["GIFT_SENT", "GIFT_RECEIVED", "LUCKY_CASHBACK", "GAME_PLAY", "DIAMOND_TO_COIN", "DAILY_BONUS", "AGENCY_CHARGE", "AGENCY_VIP", "HOST_TRIAL_VIP1", "VIP_TRIAL_EXPIRED"] },
+        "diamondDelta": { "type": "integer" },
+        "coinDelta": { "type": "integer" },
+        "roomId": { "type": "string" },
+        "giftId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "kind", "diamondDelta", "coinDelta", "createdAt"]
+    },
+    "VoiceRoom": {
+      "title": "VoiceRoom",
+      "description": "Live interactive voice chat room with configurable 4/6/8 mics and locked seats",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "agencyId": { "type": "string" },
+        "title": { "type": "string" },
+        "topic": { "type": "string", "enum": ["MUSIC", "CHILL", "POETRY", "GAMING", "VIP"] },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["LIVE", "ENDED"] },
+        "listenerCount": { "type": "integer" },
+        "maxSeats": { "type": "integer" },
+        "lockedSeats": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ownerName", "title", "topic", "status", "listenerCount", "maxSeats", "lockedSeats", "createdAt", "updatedAt"]
+    },
+    "RoomSeat": {
+      "title": "RoomSeat",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarIndex": { "type": "integer" },
+        "seatIndex": { "type": "integer" },
+        "role": { "type": "string", "enum": ["HOST", "SPEAKER"] },
+        "muted": { "type": "boolean" },
+        "speaking": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "userId", "displayName", "avatarIndex", "seatIndex", "role", "muted", "speaking", "createdAt", "updatedAt"]
+    },
+    "RoomKick": {
+      "title": "RoomKick",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "kickedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "targetUserId", "kickedBy", "createdAt"]
+    },
+    "RoomMicInvite": {
+      "title": "RoomMicInvite",
+      "description": "Server-issued microphone stage invitation sent by Moderator, Sub-Agent, Agent, or Room Owner",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "invitedByUid": { "type": "string" },
+        "invitedByName": { "type": "string" },
+        "seatIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "targetUserId", "invitedByUid", "seatIndex", "createdAt"]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "userId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "senderVipLevel": { "type": "integer" },
+        "text": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["CHAT", "GIFT", "JOIN", "GAME"] },
+        "giftEmoji": { "type": "string" },
+        "giftCategory": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "userId", "senderName", "text", "messageType", "createdAt"]
+    },
+    "SecurityEvent": {
+      "title": "SecurityEvent",
+      "description": "Suspicious activity or tampering telemetry visible exclusively to verified supreme_owner accounts",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "roomId": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["INJECTION_ATTEMPT", "SPAM_FLOOD", "UNAUTHORIZED_SEAT", "KICKED_REENTRY", "TAMPER_ALERT", "BRUTE_FORCE_OWNER_PORTAL"] },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "details": { "type": "string" },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "eventType", "severity", "details", "resolved", "createdAt"]
+    },
+    "AgencyAuditLog": {
+      "title": "AgencyAuditLog",
+      "description": "Immutable server-written security & RBAC audit log readable strictly by supreme_owner accounts",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "actorRole": { "type": "string" },
+        "commandText": { "type": "string" },
+        "intent": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "commandText", "intent", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" } },
+    "/users/{userId}/wallet_ledger/{txId}": { "schema": { "$ref": "#/entities/WalletLedgerEntry" } },
+    "/agencies/{agencyId}": { "schema": { "$ref": "#/entities/Agency" } },
+    "/rooms/{roomId}": { "schema": { "$ref": "#/entities/VoiceRoom" } },
+    "/rooms/{roomId}/seats/{seatUserId}": { "schema": { "$ref": "#/entities/RoomSeat" } },
+    "/rooms/{roomId}/kicked/{targetUserId}": { "schema": { "$ref": "#/entities/RoomKick" } },
+    "/rooms/{roomId}/mic_invites/{targetUserId}": { "schema": { "$ref": "#/entities/RoomMicInvite" } },
+    "/rooms/{roomId}/messages/{messageId}": { "schema": { "$ref": "#/entities/RoomMessage" } },
+    "/rooms/{roomId}/game_rounds/{roundId}": { "schema": { "$ref": "#/entities/GameRound" } },
+    "/system_config/owner_verification": { "description": "Write-once non-readable SHA-256 supreme_owner verification hash stored server-side" },
+    "/system_config/supreme_owners": { "description": "Server-managed directory capping supreme_owner accounts at max 2" },
+    "/system_config/economy_settings": { "schema": { "$ref": "#/entities/EconomySettings" } },
+    "/system_config/public_status": { "description": "Boolean initialization flag readable by signed-in users" },
+    "/system_treasury/{docId}": { "schema": { "$ref": "#/entities/SystemTreasury" } },
+    "/prize_pools/{poolId}": { "schema": { "$ref": "#/entities/PrizePool" } },
+    "/player_game_stats/{userId}": { "schema": { "$ref": "#/entities/PlayerGameStats" } },
+    "/relationships/{pairId}": { "schema": { "$ref": "#/entities/RelationshipBond" } },
+    "/global_announcements/{annId}": { "schema": { "$ref": "#/entities/GlobalAnnouncement" } },
+    "/agency_sessions/{userId}": { "description": "Server-validated 3-factor SHA-256 supreme_owner session token" },
+    "/security_events/{eventId}": { "schema": { "$ref": "#/entities/SecurityEvent" } },
+    "/agency_audit_logs/{logId}": { "schema": { "$ref": "#/entities/AgencyAuditLog" } }
+  }
+}
