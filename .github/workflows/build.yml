@@ -21,10 +21,7 @@ jobs:
             SRC_DIR=$(find project_src -maxdepth 2 -name "gradlew" -exec dirname {} \; | head -n 1)
           fi
           if [ -f google-services.json ]; then
-            PKG_NAME=$(grep -oE 'namespace\s*=\s*"[^"]+"' "$SRC_DIR/app/build.gradle.kts" | cut -d'"' -f2 | head -n 1)
-            if [ -n "$PKG_NAME" ]; then
-              sed -i "s/\"package_name\": \"[^\"]*\"/\"package_name\": \"$PKG_NAME\"/g" google-services.json
-            fi
+            python3 -c 'import json; d=json.load(open("google-services.json")); [c["client_info"]["android_client_info"].update({"package_name":"com.aistudio.venuslive.asssbe"}) for c in d.get("client",[])]; json.dump(d,open("google-services.json","w"),indent=2)'
             cp google-services.json "$SRC_DIR/app/google-services.json"
           fi
           echo "SRC_DIR=$SRC_DIR" >> $GITHUB_ENV
