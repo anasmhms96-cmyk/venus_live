@@ -4,17 +4,19 @@ on:
   push:
     paths:
       - '.github/workflows/build.yml'
-      - 'venus-live.zip'
+      - 'venus-part1.zip'
+      - 'venus-part2.zip'
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip Project & Sync Firebase Package Name
+      - name: Unzip Parts & Sync Firebase Package Name
         run: |
           mkdir -p project_src
-          unzip -o venus-live.zip -d project_src
+          unzip -o venus-part1.zip -d project_src
+          unzip -o venus-part2.zip -d project_src
           if [ -f project_src/gradlew ]; then
             SRC_DIR="project_src"
           else
@@ -30,12 +32,15 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Generate Debug Keystore & Build APK
+      - name: Generate Debug Keystore & Print SHA-1
         run: |
           cd "$SRC_DIR"
           if [ ! -f debug.keystore ]; then
             keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
+          echo "================ COPY THIS SHA-1 FOR FIREBASE ================"
+          keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep "SHA1:"
+          echo "=============================================================="
           chmod +x gradlew
           ./gradlew assembleDebug
       - name: Upload APK
