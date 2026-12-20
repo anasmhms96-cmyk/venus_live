@@ -22,6 +22,7 @@ jobs:
           else
             SRC_DIR=$(find project_src -maxdepth 2 -name "gradlew" -exec dirname {} \; | head -n 1)
           fi
+          touch "$SRC_DIR/.env.example"
           if [ -f google-services.json ]; then
             python3 -c 'import json; d=json.load(open("google-services.json")); [c["client_info"]["android_client_info"].update({"package_name":"com.aistudio.venuslive.asssbe"}) for c in d.get("client",[])]; json.dump(d,open("google-services.json","w"),indent=2)'
             cp google-services.json "$SRC_DIR/app/google-services.json"
